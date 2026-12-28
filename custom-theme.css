@@ -106,6 +106,7 @@ body.dark-mode .header {
 .save-buttons {
     top: 24px !important;
     right: 26px !important;
+    z-index: 60 !important;
 }
 
 .toggle-wide-btn,
@@ -167,6 +168,7 @@ body.dark-mode .header {
     background: var(--m3-surface-container) !important;
     border: 1px solid var(--m3-outline-variant) !important;
     border-radius: 20px !important;
+    z-index: 60 !important;
 }
 
 .save-dropdown-item {
@@ -714,7 +716,10 @@ body.dark-mode .search-box:focus-within .search-box-icon {
     }
 
     .save-buttons {
-        position: static !important;
+        position: relative !important;
+        top: auto !important;
+        right: auto !important;
+        z-index: 60 !important;
         display: flex !important;
         justify-content: flex-end !important;
         align-items: center !important;
