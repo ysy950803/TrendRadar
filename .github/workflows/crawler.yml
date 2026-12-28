@@ -288,23 +288,20 @@ jobs:
           rm -rf pages_dist
           mkdir -p pages_dist
           cp index.html pages_dist/index.html
-          if [ -f favicon.ico ]; then
-            cp favicon.ico pages_dist/favicon.ico
+          if [ -f favicon.svg ]; then
+            cp favicon.svg pages_dist/favicon.svg
             python3 -c '
           import hashlib
           from pathlib import Path
-          ico_hash = hashlib.sha256(Path("favicon.ico").read_bytes()).hexdigest()[:8]
+          svg_hash = hashlib.sha256(Path("favicon.svg").read_bytes()).hexdigest()[:8]
           p = Path("pages_dist/index.html")
           html = p.read_text(encoding="utf-8")
-          tags = (
-              f"<link rel=\"icon\" type=\"image/x-icon\" href=\"favicon.ico?v={ico_hash}\">\n"
-              f"    <link rel=\"shortcut icon\" href=\"favicon.ico?v={ico_hash}\">"
-          )
-          if "favicon.ico" not in html and "</head>" in html:
-              html = html.replace("</head>", f"    {tags}\n</head>", 1)
+          tag = f"<link rel=\"icon\" type=\"image/svg+xml\" href=\"favicon.svg?v={svg_hash}\">"
+          if "favicon.svg" not in html and "</head>" in html:
+              html = html.replace("</head>", f"    {tag}\n</head>", 1)
               p.write_text(html, encoding="utf-8")
           '
-            echo "✅ 已注入网站图标 favicon.ico"
+            echo "✅ 已注入网站图标 favicon.svg"
           fi
           if [ -f custom-theme.css ]; then
             cp custom-theme.css pages_dist/custom-theme.css
