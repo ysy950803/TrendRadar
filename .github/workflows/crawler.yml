@@ -234,6 +234,21 @@ jobs:
           rm -rf pages_dist
           mkdir -p pages_dist
           cp index.html pages_dist/index.html
+          if [ -f custom-theme.css ]; then
+            cp custom-theme.css pages_dist/custom-theme.css
+            python3 -c '
+          import hashlib
+          from pathlib import Path
+          css_hash = hashlib.sha256(Path("custom-theme.css").read_bytes()).hexdigest()[:8]
+          p = Path("pages_dist/index.html")
+          html = p.read_text(encoding="utf-8")
+          tag = f"<link rel=\"stylesheet\" href=\"custom-theme.css?v={css_hash}\">"
+          if "custom-theme.css" not in html and "</head>" in html:
+              html = html.replace("</head>", f"    {tag}\n</head>", 1)
+              p.write_text(html, encoding="utf-8")
+          '
+            echo "✅ 已注入自定义主题样式 custom-theme.css"
+          fi
 
       - name: Configure GitHub Pages
         if: success()

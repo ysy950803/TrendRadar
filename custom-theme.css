@@ -1,0 +1,590 @@
+/* ==========================================================================
+   TrendRadar Custom Skin — E. Google Material 3 Expressive (2025-2026)
+   动态色阶层次 · 超大有机圆角 · 药丸胶囊 · 弹簧微动效 · 完整日/夜间模式
+   ========================================================================== */
+
+:root {
+    /* M3 Expressive Light Tonal Palette (Seed: Soft Sage / Botanical Green) */
+    --m3-bg: #f2f6f2;
+    --m3-surface: #fafcfa;
+    --m3-surface-low: #f1f6f1;
+    --m3-surface-container: #e8f0e8;
+    --m3-surface-high: #dde8dd;
+    --m3-primary: #356847;
+    --m3-on-primary: #ffffff;
+    --m3-primary-container: #d5ebd8;
+    --m3-on-primary-container: #0f2e1a;
+    --m3-secondary-container: #dce8dd;
+    --m3-on-secondary-container: #1b2e20;
+    --m3-tertiary: #a66214;
+    --m3-on-tertiary: #ffffff;
+    --m3-tertiary-container: #fae8c8;
+    --m3-on-tertiary-container: #4a2c04;
+    --m3-ink: #181d19;
+    --m3-ink-variant: #444e46;
+    --m3-outline: #bcc8bd;
+    --m3-outline-variant: #dae4da;
+    --m3-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --m3-sans: "Google Sans", "Product Sans", "Plus Jakarta Sans", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+    --m3-mono: "JetBrains Mono", "SF Mono", ui-monospace, monospace;
+}
+
+body.dark-mode {
+    /* M3 Expressive Dark Tonal Palette (Soft Sage / Deep Forest) */
+    --m3-bg: #0e130f;
+    --m3-surface: #141a15;
+    --m3-surface-low: #1a221c;
+    --m3-surface-container: #212b23;
+    --m3-surface-high: #2a362d;
+    --m3-primary: #9dd4ac;
+    --m3-on-primary: #0a351b;
+    --m3-primary-container: #204a30;
+    --m3-on-primary-container: #d5ebd8;
+    --m3-secondary-container: #2d3b31;
+    --m3-on-secondary-container: #d7e5d9;
+    --m3-tertiary: #f3c178;
+    --m3-on-tertiary: #3b2200;
+    --m3-tertiary-container: #4a3717;
+    --m3-on-tertiary-container: #fae8c8;
+    --m3-ink: #e2eae3;
+    --m3-ink-variant: #b7c4b9;
+    --m3-outline: #445147;
+    --m3-outline-variant: #2c372f;
+}
+
+body,
+body.dark-mode {
+    background: var(--m3-bg) !important;
+    color: var(--m3-ink) !important;
+    font-family: var(--m3-sans) !important;
+    padding: 24px 16px 72px !important;
+    -webkit-font-smoothing: antialiased;
+}
+
+.reading-progress {
+    background: var(--m3-primary) !important;
+    height: 3px !important;
+}
+
+.container,
+body.dark-mode .container {
+    background: var(--m3-surface) !important;
+    border-radius: 32px !important;
+    border: none !important;
+    box-shadow: 0 2px 12px rgba(28, 27, 31, 0.05) !important;
+    overflow: hidden !important;
+}
+
+body.wide-mode .container {
+    max-width: 1180px !important;
+}
+
+/* Expressive Tonal Hero 顶栏 */
+.header,
+body.dark-mode .header {
+    background: var(--m3-primary-container) !important;
+    color: var(--m3-on-primary-container) !important;
+    padding: 36px 32px 28px !important;
+    text-align: left !important;
+    border-bottom: none !important;
+    border-radius: 0 0 28px 28px !important;
+}
+
+.header-watermark {
+    display: none !important;
+}
+
+.header-title {
+    font-size: 30px !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.03em !important;
+    color: var(--m3-on-primary-container) !important;
+    margin-bottom: 20px !important;
+    text-align: left !important;
+}
+
+.save-buttons {
+    top: 24px !important;
+    right: 26px !important;
+}
+
+.toggle-wide-btn,
+.toggle-dark-btn {
+    background: var(--m3-surface) !important;
+    color: var(--m3-ink) !important;
+    border: none !important;
+    border-radius: 999px !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08) !important;
+    backdrop-filter: none !important;
+    transition: transform 0.28s var(--m3-spring), background-color 0.2s ease, color 0.2s ease !important;
+}
+
+.toggle-wide-btn:hover,
+.toggle-dark-btn:hover {
+    background: var(--m3-primary) !important;
+    color: var(--m3-on-primary) !important;
+    transform: scale(1.05) !important;
+}
+
+/* 导出组合按钮：整体药丸形态 */
+.save-btn-group {
+    display: inline-flex !important;
+    align-items: stretch !important;
+    background: var(--m3-surface) !important;
+    border-radius: 999px !important;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08) !important;
+}
+
+.save-btn,
+.save-dropdown-trigger {
+    background: transparent !important;
+    color: var(--m3-ink) !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    transition: background-color 0.2s ease, color 0.2s ease !important;
+}
+
+.save-btn {
+    border-radius: 999px 0 0 999px !important;
+    padding: 0 12px 0 16px !important;
+    border-right: 1px solid var(--m3-outline-variant) !important;
+}
+
+.save-dropdown-trigger {
+    border-radius: 0 999px 999px 0 !important;
+    padding: 0 12px 0 9px !important;
+}
+
+.save-btn:hover,
+.save-dropdown-trigger:hover {
+    background: var(--m3-primary) !important;
+    color: var(--m3-on-primary) !important;
+    transform: none !important;
+}
+
+.save-dropdown-menu {
+    background: var(--m3-surface-container) !important;
+    border: 1px solid var(--m3-outline-variant) !important;
+    border-radius: 20px !important;
+}
+
+.save-dropdown-item {
+    color: var(--m3-ink) !important;
+    border-radius: 12px !important;
+}
+
+.save-dropdown-item:hover {
+    background: var(--m3-secondary-container) !important;
+}
+
+/* 有机圆角指标卡片 */
+.header-info {
+    gap: 10px !important;
+}
+
+.info-item {
+    background: var(--m3-surface) !important;
+    border: none !important;
+    border-radius: 20px !important;
+    padding: 12px 14px !important;
+    text-align: left !important;
+    transition: transform 0.28s var(--m3-spring), border-radius 0.25s ease !important;
+}
+
+.info-item:hover {
+    transform: translateY(-2px) !important;
+    border-radius: 14px !important;
+}
+
+.info-label {
+    color: var(--m3-ink-variant) !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    opacity: 1 !important;
+}
+
+.info-value,
+body.dark-mode .info-value {
+    color: var(--m3-primary) !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    font-variant-numeric: tabular-nums !important;
+}
+
+/* 主内容区 */
+.content,
+body.dark-mode .content {
+    background: var(--m3-surface) !important;
+    padding: 28px 32px 40px !important;
+}
+
+/* 搜索胶囊 & 分段按钮 */
+.search-box input,
+.search-input,
+body.dark-mode .search-input {
+    background: var(--m3-surface-container) !important;
+    border: 2px solid transparent !important;
+    border-radius: 999px !important;
+    color: var(--m3-ink) !important;
+}
+
+.search-box input:focus,
+.search-input:focus {
+    background: var(--m3-surface) !important;
+    border-color: var(--m3-primary) !important;
+    box-shadow: none !important;
+}
+
+.section-nav-bar {
+    border-bottom: none !important;
+}
+
+.section-nav-track {
+    background: var(--m3-surface-container) !important;
+    border: none !important;
+    border-radius: 999px !important;
+    padding: 4px !important;
+}
+
+.section-nav-btn {
+    color: var(--m3-ink-variant) !important;
+    border-radius: 999px !important;
+    font-weight: 600 !important;
+}
+
+.section-nav-btn.active {
+    color: var(--m3-on-primary-container) !important;
+}
+
+.section-nav-indicator {
+    background: var(--m3-primary-container) !important;
+    border: none !important;
+    border-radius: 999px !important;
+    box-shadow: none !important;
+}
+
+/* M3 药丸 Tab 栏 */
+.tab-bar-wrapper,
+body.dark-mode .tab-bar-wrapper {
+    background: var(--m3-surface) !important;
+    border-bottom: none !important;
+    padding: 6px 0 10px !important;
+}
+
+.tab-arrow {
+    background: var(--m3-surface) !important;
+    color: var(--m3-ink-variant) !important;
+}
+
+.tab-btn,
+body.dark-mode .tab-btn {
+    background: var(--m3-surface-container) !important;
+    color: var(--m3-ink-variant) !important;
+    border: none !important;
+    border-radius: 999px !important;
+    font-weight: 600 !important;
+    transition: transform 0.26s var(--m3-spring), background-color 0.2s ease, border-radius 0.2s ease !important;
+}
+
+.tab-btn:hover,
+body.dark-mode .tab-btn:hover {
+    background: var(--m3-surface-high) !important;
+    color: var(--m3-ink) !important;
+}
+
+.tab-btn.active,
+body.dark-mode .tab-btn.active {
+    background: var(--m3-primary) !important;
+    color: var(--m3-on-primary) !important;
+    border-radius: 14px !important;
+    box-shadow: none !important;
+    transform: scale(1.03) !important;
+}
+
+.tab-btn.active .tab-count {
+    background: rgba(255, 255, 255, 0.22) !important;
+    color: var(--m3-on-primary) !important;
+}
+
+/* Tonal Surface 卡片分组 */
+.word-group {
+    background: var(--m3-surface-low) !important;
+    border-radius: 26px !important;
+    padding: 20px 22px 12px !important;
+    margin-bottom: 20px !important;
+}
+
+.word-header,
+.rss-section-header {
+    border-bottom: none !important;
+    padding-bottom: 6px !important;
+    margin-bottom: 10px !important;
+}
+
+.word-name,
+.rss-section-title,
+.ai-section-title,
+body.dark-mode .word-name,
+body.dark-mode .rss-section-title {
+    color: var(--m3-ink) !important;
+    font-size: 18px !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.02em !important;
+}
+
+.word-count,
+.rss-section-count,
+.feed-count {
+    background: var(--m3-secondary-container) !important;
+    color: var(--m3-on-secondary-container) !important;
+    border: none !important;
+    border-radius: 999px !important;
+    font-weight: 600 !important;
+}
+
+.word-count.hot {
+    background: var(--m3-tertiary-container) !important;
+    color: var(--m3-on-tertiary-container) !important;
+}
+
+/* 独立圆角新闻条目（M3 Expressive List Item） */
+.news-item,
+body.dark-mode .news-item {
+    background: var(--m3-surface) !important;
+    border: none !important;
+    border-radius: 18px !important;
+    padding: 14px 16px !important;
+    margin: 0 0 8px 0 !important;
+    transition: transform 0.25s var(--m3-spring), background-color 0.18s ease !important;
+}
+
+.news-item:hover {
+    background: var(--m3-surface-container) !important;
+    transform: translateY(-1px) !important;
+}
+
+.news-item.new .news-content {
+    padding-right: 58px !important;
+}
+
+.news-item.new::after {
+    top: 14px !important;
+    right: 14px !important;
+    background: var(--m3-tertiary-container) !important;
+    color: var(--m3-on-tertiary-container) !important;
+    border-radius: 999px !important;
+    padding: 3px 8px !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    letter-spacing: 0.04em !important;
+}
+
+.news-number,
+body.dark-mode .news-number {
+    background: var(--m3-primary-container) !important;
+    color: var(--m3-on-primary-container) !important;
+    border: none !important;
+    border-radius: 10px !important;
+    font-family: var(--m3-mono) !important;
+    font-weight: 700 !important;
+}
+
+.news-link,
+.rss-link,
+.news-title a,
+.rss-title a,
+body.dark-mode .news-title a,
+body.dark-mode .rss-title a {
+    color: var(--m3-ink) !important;
+    font-weight: 500 !important;
+}
+
+.news-link:visited,
+.rss-link:visited,
+.news-title a:visited {
+    color: var(--m3-ink-variant) !important;
+}
+
+.news-link:hover,
+.rss-link:hover,
+.news-title a:hover {
+    color: var(--m3-primary) !important;
+}
+
+.source-name,
+.rss-author {
+    background: var(--m3-secondary-container) !important;
+    color: var(--m3-on-secondary-container) !important;
+    border: none !important;
+    border-radius: 999px !important;
+    padding: 2px 10px !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+}
+
+.rank-num {
+    border-radius: 999px !important;
+    border: none !important;
+    background: var(--m3-surface-high) !important;
+    color: var(--m3-ink-variant) !important;
+    font-family: var(--m3-mono) !important;
+}
+
+.rank-num.top {
+    background: var(--m3-tertiary) !important;
+    color: var(--m3-on-tertiary) !important;
+}
+
+.rank-num.high {
+    background: var(--m3-tertiary-container) !important;
+    color: var(--m3-on-tertiary-container) !important;
+}
+
+.time-info,
+.rss-time,
+.word-index {
+    color: var(--m3-ink-variant) !important;
+}
+
+.badge-new {
+    background: var(--m3-tertiary-container) !important;
+    color: var(--m3-on-tertiary-container) !important;
+    border-radius: 999px !important;
+}
+
+/* RSS Expressive 卡片 */
+.feed-group {
+    background: var(--m3-surface-low) !important;
+    border: none !important;
+    border-radius: 26px !important;
+    padding: 18px 20px !important;
+}
+
+.feed-header {
+    border-bottom: 1px solid var(--m3-outline-variant) !important;
+}
+
+.feed-name,
+body.dark-mode .feed-name {
+    color: var(--m3-ink) !important;
+    font-weight: 700 !important;
+}
+
+.group-dot.dot-rss {
+    background: var(--m3-primary) !important;
+}
+
+.rss-item {
+    border-bottom: 1px solid var(--m3-outline-variant) !important;
+}
+
+/* AI 分析区 — Expressive 色阶容器 */
+.ai-section,
+body.dark-mode .ai-section {
+    background: var(--m3-primary-container) !important;
+    border: none !important;
+    border-radius: 28px !important;
+    padding: 24px 26px !important;
+}
+
+.section-icon-badge.badge-ai,
+.section-icon-badge.badge-rss {
+    background: var(--m3-primary) !important;
+    color: var(--m3-on-primary) !important;
+    border-radius: 14px !important;
+}
+
+.ai-section-badge {
+    background: var(--m3-tertiary) !important;
+    color: var(--m3-on-tertiary) !important;
+    border-radius: 999px !important;
+}
+
+.ai-copy-all-btn,
+.ai-block-copy-btn {
+    background: var(--m3-surface) !important;
+    color: var(--m3-ink) !important;
+    border: none !important;
+    border-radius: 999px !important;
+}
+
+.ai-block,
+body.dark-mode .ai-block {
+    background: var(--m3-surface) !important;
+    border: none !important;
+    border-radius: 22px !important;
+    box-shadow: none !important;
+}
+
+.ai-block-title {
+    color: var(--m3-ink) !important;
+    font-weight: 700 !important;
+}
+
+.ai-block-content,
+.ai-block-content p {
+    color: var(--m3-ink-variant) !important;
+    line-height: 1.75 !important;
+}
+
+/* 页脚 */
+.footer,
+body.dark-mode .footer {
+    background: var(--m3-surface-container) !important;
+    border-top: none !important;
+    color: var(--m3-ink-variant) !important;
+}
+
+.footer-link,
+.project-name {
+    color: var(--m3-primary) !important;
+    font-weight: 700 !important;
+}
+
+
+/* === Badge & Tag Spacing Polish === */
+.word-info, .section-heading-left, .ai-section-header-left {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+}
+.word-count, .rss-section-count, .feed-count {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 22px !important;
+    padding: 0 9px !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+}
+.news-header, .rss-meta-left {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    row-gap: 6px !important;
+}
+.source-name, .rss-author, .rank-num, .badge-new, .ai-section-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 20px !important;
+    padding: 0 8px !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+}
+.tab-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    padding: 7px 13px !important;
+}
+.tab-count {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: 18px !important;
+    padding: 0 6px !important;
+    line-height: 1 !important;
+}
