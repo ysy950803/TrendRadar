@@ -154,7 +154,7 @@ jobs:
             trendradar-db-${{ steps.cache_date.outputs.date }}-
             trendradar-db-
 
-      - name: Configure AI parameters
+      - name: Configure AI & display parameters
         if: success()
         run: |
           uv run python - << 'PY'
@@ -163,6 +163,7 @@ jobs:
 
           cfg_path = Path("config/config.yaml")
           data = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+
           ai = data.setdefault("ai", {})
           ai["max_tokens"] = 0
           extra = ai.get("extra_params")
@@ -175,11 +176,18 @@ jobs:
           extra["extra_body"] = extra_body
           ai["extra_params"] = extra
 
+          display = data.setdefault("display", {})
+          region_order = display.get("region_order")
+          if not isinstance(region_order, list) or not region_order:
+              region_order = ["new_items", "hotlist", "rss", "web_search", "standalone"]
+          display["region_order"] = ["ai_analysis"] + [r for r in region_order if r != "ai_analysis"]
+
           cfg_path.write_text(
               yaml.safe_dump(data, allow_unicode=True, sort_keys=False),
               encoding="utf-8",
           )
           print(f"✅ AI 参数已动态注入: max_tokens={ai['max_tokens']}, extra_params={ai['extra_params']}")
+          print(f"✅ 展示顺序已动态调整: region_order={display['region_order']}")
           PY
 
       - name: Run crawler
@@ -280,6 +288,24 @@ jobs:
           rm -rf pages_dist
           mkdir -p pages_dist
           cp index.html pages_dist/index.html
+          if [ -f favicon.ico ]; then
+            cp favicon.ico pages_dist/favicon.ico
+            python3 -c '
+          import hashlib
+          from pathlib import Path
+          ico_hash = hashlib.sha256(Path("favicon.ico").read_bytes()).hexdigest()[:8]
+          p = Path("pages_dist/index.html")
+          html = p.read_text(encoding="utf-8")
+          tags = (
+              f"<link rel=\"icon\" type=\"image/x-icon\" href=\"favicon.ico?v={ico_hash}\">\n"
+              f"    <link rel=\"shortcut icon\" href=\"favicon.ico?v={ico_hash}\">"
+          )
+          if "favicon.ico" not in html and "</head>" in html:
+              html = html.replace("</head>", f"    {tags}\n</head>", 1)
+              p.write_text(html, encoding="utf-8")
+          '
+            echo "✅ 已注入网站图标 favicon.ico"
+          fi
           if [ -f custom-theme.css ]; then
             cp custom-theme.css pages_dist/custom-theme.css
             python3 -c '
