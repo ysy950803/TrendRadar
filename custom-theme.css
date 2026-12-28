@@ -560,6 +560,11 @@ body.dark-mode .ai-block {
     box-shadow: none !important;
 }
 
+/* 宽屏模式下，单张卡片或奇数张的最后一张自动跨满两列，避免右侧大片留白 */
+body.wide-mode .ai-section .ai-blocks-grid > .ai-block:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+}
+
 .ai-block-title {
     color: var(--m3-ink) !important;
     font-weight: 700 !important;
