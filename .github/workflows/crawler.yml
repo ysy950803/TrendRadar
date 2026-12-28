@@ -267,6 +267,21 @@ jobs:
           '
             echo "✅ 已注入自定义主题样式 custom-theme.css"
           fi
+          if [ -f custom-theme.js ]; then
+            cp custom-theme.js pages_dist/custom-theme.js
+            python3 -c '
+          import hashlib
+          from pathlib import Path
+          js_hash = hashlib.sha256(Path("custom-theme.js").read_bytes()).hexdigest()[:8]
+          p = Path("pages_dist/index.html")
+          html = p.read_text(encoding="utf-8")
+          tag = f"<script src=\"custom-theme.js?v={js_hash}\" defer></script>"
+          if "custom-theme.js" not in html and "</body>" in html:
+              html = html.replace("</body>", f"    {tag}\n</body>", 1)
+              p.write_text(html, encoding="utf-8")
+          '
+            echo "✅ 已注入自定义交互脚本 custom-theme.js"
+          fi
 
       - name: Configure GitHub Pages
         if: success()

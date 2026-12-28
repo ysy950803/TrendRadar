@@ -167,7 +167,7 @@ def render_html_content(
                 right: 16px;
                 display: flex;
                 gap: 8px;
-                z-index: 60;
+                z-index: 10;
             }
 
             .save-btn-group {
@@ -228,7 +228,6 @@ def render_html_content(
                 top: 100%;
                 right: 0;
                 margin-top: 4px;
-                z-index: 60;
                 background: rgba(255, 255, 255, 0.95);
                 backdrop-filter: blur(16px);
                 border: 1px solid rgba(0, 0, 0, 0.08);

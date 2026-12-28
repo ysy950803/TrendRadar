@@ -164,6 +164,46 @@ body.dark-mode .header {
     transform: none !important;
 }
 
+/* 主按钮二次确认状态 */
+.save-btn.is-confirming,
+.save-btn.is-confirming:hover {
+    background: var(--m3-tertiary) !important;
+    color: var(--m3-on-tertiary) !important;
+    font-weight: 600 !important;
+}
+
+/* 下拉菜单改为点击小三角控制，覆盖上游的 :hover 自动弹出 */
+.save-btn-group:hover .save-dropdown-menu,
+.save-dropdown-menu:hover {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transform: translateY(-4px) !important;
+}
+
+.save-btn-group.is-open .save-dropdown-menu,
+.save-btn-group.is-open:hover .save-dropdown-menu,
+.save-btn-group.is-open .save-dropdown-menu:hover {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transform: translateY(0) !important;
+}
+
+.save-btn-group.is-open .save-dropdown-trigger {
+    background: var(--m3-primary) !important;
+    color: var(--m3-on-primary) !important;
+}
+
+.save-dropdown-caret {
+    display: inline-block;
+    transition: transform 0.25s var(--m3-spring);
+}
+
+.save-btn-group.is-open .save-dropdown-caret {
+    transform: rotate(180deg);
+}
+
 .save-dropdown-menu {
     background: var(--m3-surface-container) !important;
     border: 1px solid var(--m3-outline-variant) !important;
