@@ -198,29 +198,34 @@
 
 
 # ═══════════════════════════════════════════════════════════════
+#                    国际时政 & 全球财经/美股
+# ═══════════════════════════════════════════════════════════════
+
+[国际时政与地缘]
+/关税|制裁|地缘|外交|停火|峰会|选举|国会|白宫|北约|欧盟|\btariff|\bsanction|\bgeopolitic|\bNATO\b|\bUN\b|\bWhite House\b|\bTrump\b|\bCongress\b|\bEU\b|\bMiddle East\b|\bUkraine\b|\bTaiwan\b/i => 国际时政
+
+[全球财经与美股]
+/美联储|降息|加息|通胀|非农|美债|美股|纳斯达克|标普|道指|华尔街|财报|黄金|原油|汇率|人民币|美元|\bFed\b|\bFederal Reserve\b|\binflation\b|\bCPI\b|\bGDP\b|\bWall Street\b|\bS&P\b|\bNasdaq\b|\bDow\b|\bTreasury\b|\bearnings\b|\bIPO\b|\bstock|\bmarket|\bBitcoin\b|\bcrypto/i => 全球财经/美股
+
+# ═══════════════════════════════════════════════════════════════
 #                         国家与地区
 # ═══════════════════════════════════════════════════════════════
 
 [中国]
-国产
-中国
+/国产|中国|\bChina\b|\bChinese\b|\bBeijing\b/i => 中国
 
 [东亚]
-日本
-朝鲜
-韩国
+/日本|朝鲜|韩国|\bJapan\b|\bKorea\b/i => 东亚
 
 [北美]
-美国
-加拿大
+/美国|加拿大|\bU\.S\.|\bUSA\b|\bAmerica|\bCanada\b/i => 北美
 
 [西欧]
-法国
-英国
+/法国|英国|德国|欧洲|\bUK\b|\bBritain\b|\bFrance\b|\bGermany\b|\bEurope\b/i => 欧洲
 
-/俄罗斯|俄国/ => 俄罗斯
+/俄罗斯|俄国|\bRussia/i => 俄罗斯
 
-印度
+/印度|\bIndia\b/i => 印度
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -228,13 +233,11 @@
 # ═══════════════════════════════════════════════════════════════
 
 [AI 相关]
-/(?<![a-zA-Z])ai(?![a-zA-Z])/
-人工智能
+/(?<![a-zA-Z])ai(?![a-zA-Z])/i
+/人工智能|大模型|智能体|\bLLM\b|\bAGI\b|\bAgent\b|\bModel\b|\bMeta\b|\bLlama\b|\bMistral\b|\bxAI\b|\bGrok\b/i => AI/大模型
 
 [芯片]
-芯片
-光刻机
-半导体
+/芯片|光刻机|半导体|算力|台积电|\bchip|\bsemiconductor|\bTSMC\b|\bASML\b|\bGPU\b|\bIntel\b|\bQualcomm\b|\bBroadcom\b/i => 芯片/半导体
 
 /水电|雅鲁藏布江/ => 水电
 /光伏|太阳能/ => 光伏

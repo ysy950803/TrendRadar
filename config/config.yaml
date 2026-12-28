@@ -99,6 +99,12 @@ platforms:
     - id: "zhihu"
       name: "知乎"
       expected_domain: "zhihu.com"
+    - id: "zaobao"
+      name: "联合早报"
+    - id: "hackernews"
+      name: "Hacker News"
+    - id: "github"
+      name: "GitHub Trending"
 
 
 
@@ -127,19 +133,73 @@ rss:
   # - 正整数：覆盖全局设置，只推送此天数内的文章
   # - 0：禁用此频道的新鲜度过滤，推送所有文章
   feeds:
+    # === 国际时政（欧美 + 中东多视角） ===
+    - id: "bbc-world"
+      name: "BBC World"
+      url: "https://feeds.bbci.co.uk/news/world/rss.xml"
+
+    - id: "nyt-world"
+      name: "纽约时报国际"
+      url: "https://rss.nytimes.com/services/xml/rss/nyt/World.xml"
+
+    - id: "wsj-world"
+      name: "华尔街日报国际"
+      url: "https://feeds.a.dj.com/rss/RSSWorldNews.xml"
+
+    - id: "aljazeera"
+      name: "半岛电视台"
+      url: "https://www.aljazeera.com/xml/rss/all.xml"
+
+    # === 全球财经 / 美股 ===
+    - id: "bloomberg-markets"
+      name: "彭博市场"
+      url: "https://feeds.bloomberg.com/markets/news.rss"
+
+    - id: "wsj-markets"
+      name: "华尔街日报市场"
+      url: "https://feeds.a.dj.com/rss/RSSMarketsMain.xml"
+
+    - id: "ft-home"
+      name: "金融时报 FT"
+      url: "https://www.ft.com/rss/home"
+
+    - id: "cnbc-top"
+      name: "CNBC 财经"
+      url: "https://www.cnbc.com/id/100003114/device/rss/rss.html"
+
+    # === AI / 科技 ===
     - id: "hacker-news"
       name: "Hacker News"
-      url: "https://hnrss.org/frontpage"
+      url: "https://news.ycombinator.com/rss"
+
+    - id: "mit-tech-review"
+      name: "MIT 科技评论"
+      url: "https://www.technologyreview.com/feed/"
+      max_age_days: 3
+
+    - id: "ars-technica"
+      name: "Ars Technica"
+      url: "https://feeds.arstechnica.com/arstechnica/index"
+
+    - id: "the-verge"
+      name: "The Verge"
+      url: "https://www.theverge.com/rss/index.xml"
+
+    - id: "openai-news"
+      name: "OpenAI 官方动态"
+      url: "https://openai.com/news/rss.xml"
+      max_age_days: 7
+
+    - id: "huggingface-blog"
+      name: "Hugging Face 博客"
+      url: "https://huggingface.co/blog/feed.xml"
+      max_age_days: 7
 
     - id: "ruanyifeng"
       name: "阮一峰的网络日志"
       url: "http://www.ruanyifeng.com/blog/atom.xml"
       enabled: false                  # 禁用
       # max_age_days: 3               # 示例：推送 3 天内的文章（更新较慢的博客）
-     
-    - id: "yahoo-finance"
-      name: "雅虎财经"
-      url: "https://finance.yahoo.com/news/rssindex"
 
     # 自定义源示例
     # - id: "custom-feed"
@@ -472,10 +532,10 @@ ai_analysis:
                                     # follow_report = 跟随 report.mode（默认）
                                     # daily / current / incremental = 强制使用指定模式
 
-  max_news_for_analysis: 150        # 参与分析的新闻数量上限（控制 token 成本的关键项）
+  max_news_for_analysis: 200        # 参与分析的新闻数量上限（控制 token 成本的关键项）
                                     # 热榜优先占用配额，RSS 用剩余配额，独立展示区不受此限制
 
-  include_rss: false                # 是否包含 RSS 内容进行分析（true=包含, false=不包含）
+  include_rss: true                 # 是否包含 RSS 内容进行分析（true=包含, false=不包含）
   include_web_search: true          # 是否把联网搜索结果（含摘要）一起给 AI 分析（true=包含, false=不包含）
   search_summary_max_chars: 300     # 每条联网搜索结果最多发给 AI 多少字的摘要（控制 AI 费用）
   include_standalone: true          # 是否纳入独立展示区数据（true=纳入, false=不纳入）
@@ -502,7 +562,7 @@ ai_translation:
 
   # 翻译范围（display.regions 关闭的区域即使开启也不会翻译）
   scope:
-    hotlist: false                  # 翻译热榜标题（true=翻译, false=不翻译）
+    hotlist: true                   # 翻译热榜标题（true=翻译, false=不翻译）
     rss: true                       # 翻译 RSS 标题（true=翻译, false=不翻译）
     web_search: false               # 翻译联网搜索标题与摘要（true=翻译, false=不翻译，搜外文资料时可开启）
     standalone: true                # 翻译独立展示区标题（true=翻译, false=不翻译）
