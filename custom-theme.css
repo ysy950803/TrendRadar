@@ -673,3 +673,239 @@ body.dark-mode .search-box:focus-within .search-box-icon {
     padding: 0 6px !important;
     line-height: 1 !important;
 }
+
+/* ==========================================================================
+   Mobile Responsive Polish (<= 768px) — PC (> 768px) 零影响
+   ========================================================================== */
+@media (max-width: 768px) {
+    /* 1. 释放外层厚重留白，铺满手机屏，像原生 App 一样清爽 */
+    body,
+    body.dark-mode {
+        padding: 0 0 72px !important;
+    }
+
+    .container,
+    body.dark-mode .container,
+    body.wide-mode .container {
+        max-width: 100% !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+    }
+
+    .header,
+    body.dark-mode .header {
+        padding: 16px 16px 20px !important;
+        border-radius: 0 0 24px 24px !important;
+    }
+
+    .content,
+    body.dark-mode .content {
+        padding: 16px 14px 32px !important;
+    }
+
+    .footer,
+    body.dark-mode .footer {
+        padding: 16px 16px !important;
+    }
+
+    /* 2. 顶栏操作区：隐藏手机无用的宽屏按钮，保持紧凑右对齐 */
+    .toggle-wide-btn {
+        display: none !important;
+    }
+
+    .save-buttons {
+        position: static !important;
+        display: flex !important;
+        justify-content: flex-end !important;
+        align-items: center !important;
+        gap: 8px !important;
+        margin-bottom: 12px !important;
+        width: 100% !important;
+    }
+
+    .toggle-dark-btn {
+        width: 34px !important;
+        height: 34px !important;
+    }
+
+    .save-btn-group {
+        flex: 0 0 auto !important;
+    }
+
+    .save-btn {
+        width: auto !important;
+        height: 34px !important;
+        font-size: 13px !important;
+        padding: 0 11px 0 14px !important;
+        border-radius: 999px 0 0 999px !important;
+    }
+
+    .save-dropdown-trigger {
+        height: 34px !important;
+        padding: 0 10px 0 8px !important;
+        border-radius: 0 999px 999px 0 !important;
+    }
+
+    .header-title {
+        font-size: 24px !important;
+        margin-bottom: 14px !important;
+    }
+
+    /* 3. 顶部指标卡：从强挤 4 列改为优雅 2 列，数据单行不折行 */
+    .header-info,
+    body.wide-mode .header-info {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+
+    .info-item {
+        padding: 10px 12px !important;
+        border-radius: 16px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 2px !important;
+    }
+
+    .info-label {
+        font-size: 11px !important;
+        white-space: nowrap !important;
+    }
+
+    .info-value,
+    body.dark-mode .info-value {
+        font-size: 14.5px !important;
+        line-height: 1.3 !important;
+        white-space: nowrap !important;
+    }
+
+    /* 4. 搜索框 & 视图切换栏：隐藏键盘快捷键提示，导航栏单行横向滑动 */
+    .search-kbd {
+        display: none !important;
+    }
+
+    .section-nav-bar {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none !important;
+        margin-bottom: 14px !important;
+        padding-bottom: 4px !important;
+    }
+
+    .section-nav-bar::-webkit-scrollbar {
+        display: none !important;
+    }
+
+    .section-nav-track {
+        flex-wrap: nowrap !important;
+        width: max-content !important;
+        max-width: none !important;
+        padding: 4px !important;
+    }
+
+    .section-nav-btn {
+        padding: 6px 11px !important;
+        font-size: 12.5px !important;
+    }
+
+    /* 5. 所有宽屏多列网格强制降级为单列 */
+    body.wide-mode .rss-feeds-grid,
+    body.wide-mode .ai-section .ai-blocks-grid,
+    body.wide-mode .new-section .new-sources-grid,
+    body.wide-mode .standalone-section .standalone-groups-grid,
+    body.wide-mode .search-topics-grid,
+    body.wide-mode .header-sources-bar {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+
+    /* 6. 热榜列表：取消整块右侧 58px 留白，让标题占满全宽，NEW 留在第一行 meta 右侧 */
+    .word-group {
+        padding: 14px 12px 8px !important;
+        border-radius: 20px !important;
+        margin-bottom: 14px !important;
+    }
+
+    .word-name,
+    .rss-section-title,
+    body.dark-mode .word-name,
+    body.dark-mode .rss-section-title {
+        font-size: 16.5px !important;
+    }
+
+    .news-item,
+    body.dark-mode .news-item {
+        padding: 12px 12px !important;
+        border-radius: 14px !important;
+        gap: 10px !important;
+    }
+
+    .news-content,
+    .news-item.new .news-content {
+        padding-right: 0 !important;
+    }
+
+    .news-item.new .news-header {
+        padding-right: 48px !important;
+        flex-wrap: wrap !important;
+    }
+
+    .news-item.new::after {
+        top: 12px !important;
+        right: 12px !important;
+    }
+
+    .news-title {
+        font-size: 14.5px !important;
+        line-height: 1.55 !important;
+    }
+
+    /* 7. RSS 卡片 & AI 热点分析区 */
+    .feed-group {
+        padding: 14px 14px !important;
+        border-radius: 20px !important;
+    }
+
+    .ai-section,
+    body.dark-mode .ai-section {
+        padding: 16px 14px !important;
+        border-radius: 22px !important;
+    }
+
+    .ai-section-header {
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        margin-bottom: 14px !important;
+    }
+
+    .ai-section-title {
+        font-size: 16.5px !important;
+        white-space: nowrap !important;
+    }
+
+    .ai-block,
+    body.dark-mode .ai-block {
+        padding: 16px 14px !important;
+        border-radius: 18px !important;
+    }
+
+    .ai-block-content,
+    .ai-block-content p {
+        font-size: 14px !important;
+        line-height: 1.72 !important;
+    }
+
+    /* 8. 右下角悬浮栏：隐藏手机无用的键盘快捷键，只保留返回顶部进度环 */
+    .fab-bar {
+        right: 14px !important;
+        bottom: 16px !important;
+    }
+
+    .fab-dock {
+        padding: 4px !important;
+    }
+
+    .fab-help-wrap,
+    .fab-divider {
+        display: none !important;
+    }
+}
