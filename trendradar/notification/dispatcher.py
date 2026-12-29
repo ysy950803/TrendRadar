@@ -189,30 +189,39 @@ class NotificationDispatcher:
             print("[翻译] 没有需要翻译的内容")
             return report_data, rss_items, rss_new_items, standalone_data
 
-        # 过滤掉已经是目标语言的标题，避免浪费翻译 token
-        filtered_titles = []
-        filtered_locations = []
+        # 过滤掉已经是目标语言的标题，并对相同文本去重（同一标题出现在多分组/多区块时只翻译一次）
+        unique_titles = []
+        title_to_unique_idx = {}
+        location_to_unique_idx = []  # [(loc, unique_idx), ...]
         skipped_same_lang = 0
+        deduped_count = 0
         for text, loc in zip(titles_to_translate, title_locations):
-            if _needs_translation(text, self.translator.target_language):
-                filtered_titles.append(text)
-                filtered_locations.append(loc)
-            else:
+            if not _needs_translation(text, self.translator.target_language):
                 skipped_same_lang += 1
+                continue
+            if text in title_to_unique_idx:
+                deduped_count += 1
+                location_to_unique_idx.append((loc, title_to_unique_idx[text]))
+            else:
+                u_idx = len(unique_titles)
+                title_to_unique_idx[text] = u_idx
+                unique_titles.append(text)
+                location_to_unique_idx.append((loc, u_idx))
 
         if skipped_same_lang > 0:
             print(f"[翻译] 跳过 {skipped_same_lang} 条已是目标语言/无需翻译的标题")
+        if deduped_count > 0:
+            print(f"[翻译] 去重合并 {deduped_count} 条重复标题（将复用译文）")
 
-        if not filtered_titles:
+        if not unique_titles:
             print("[翻译] 所有标题均无需翻译，跳过 AI 调用")
             return report_data, rss_items, rss_new_items, standalone_data
 
-        titles_to_translate = filtered_titles
-        title_locations = filtered_locations
+        titles_to_translate = unique_titles
 
         total_count = len(titles_to_translate)
         trans_config = self.config.get("AI_TRANSLATION", {})
-        batch_size = trans_config.get("BATCH_SIZE", 100)
+        batch_size = trans_config.get("BATCH_SIZE", 30)
         batch_interval = trans_config.get("BATCH_INTERVAL", 2)
         num_batches = (total_count + batch_size - 1) // batch_size
 
@@ -235,6 +244,12 @@ class NotificationDispatcher:
             if num_batches > 1:
                 print(f"[翻译] 第 {batch_num}/{num_batches} 批（{len(batch_texts)} 条）...")
             result = self.translator.translate_batch(batch_texts)
+            # 若整批失败，短暂等待后自动重试一次，避免偶发网络/限流导致整批退回原文
+            if result.success_count == 0 and batch_texts:
+                err_hint = result.results[0].error if result.results else "未知错误"
+                print(f"[翻译] 第 {batch_num}/{num_batches} 批失败（{err_hint}），2s 后重试一次...")
+                time.sleep(2)
+                result = self.translator.translate_batch(batch_texts)
             merged_result.results.extend(result.results)
             merged_result.success_count += result.success_count
             merged_result.fail_count += result.fail_count
@@ -276,9 +291,9 @@ class NotificationDispatcher:
         print(f"[翻译] 翻译完成: {result.success_count}/{result.total_count} 成功")
 
         # 回填翻译结果（仅在翻译文本非空时替换，防止空翻译覆盖原始标题）
-        for i, (loc_type, idx1, idx2) in enumerate(title_locations):
-            if i < len(result.results) and result.results[i].success:
-                translated = result.results[i].translated_text
+        for (loc_type, idx1, idx2), u_idx in location_to_unique_idx:
+            if u_idx < len(result.results) and result.results[u_idx].success:
+                translated = result.results[u_idx].translated_text
                 if not translated or not translated.strip():
                     continue
                 if loc_type == "stats":

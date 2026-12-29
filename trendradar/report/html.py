@@ -4658,7 +4658,7 @@ def render_html_content(
 
     # 生成 RSS 统计和新增 HTML
     rss_stats_html = render_rss_stats_html(rss_items, "RSS 订阅更新") if rss_items else ""
-    rss_new_html = render_rss_stats_html(rss_new_items, "RSS 新增更新") if rss_new_items else ""
+    rss_new_html = render_rss_stats_html(rss_new_items, "RSS 新增更新") if (show_new_section and rss_new_items) else ""
 
     # 生成联网搜索统计和新增 HTML
     search_stats_html = render_search_stats_html(search_items, "联网搜索", enable_tabs=True) if search_items else ""

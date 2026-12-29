@@ -6,6 +6,7 @@ AI 翻译器模块
 基于 LiteLLM 统一接口，支持 100+ AI 提供商
 """
 
+import re
 from dataclasses import dataclass, field
 from typing import Any, Dict, List
 
@@ -227,24 +228,24 @@ class AITranslator:
         results = []
         lines = response.strip().split("\n")
 
+        # 兼容 [1] xxx、**[1]** xxx、1. xxx、1) xxx、1、xxx 等常见编号格式
+        idx_pattern = re.compile(
+            r"^(?:\*{1,2})?(?:\[(\d+)\]|(\d+)[.、\)\）])(?:\*{1,2})?\s*(.*)$"
+        )
+
         current_idx = None
         current_text = []
 
         for line in lines:
-            # 尝试匹配 [数字] 格式
             stripped = line.strip()
-            if stripped.startswith("[") and "]" in stripped:
-                bracket_end = stripped.index("]")
-                try:
-                    idx = int(stripped[1:bracket_end])
-                    # 保存之前的内容
-                    if current_idx is not None:
-                        results.append((current_idx, "\n".join(current_text).strip()))
-                    current_idx = idx
-                    current_text = [stripped[bracket_end + 1:].strip()]
-                except ValueError:
-                    if current_idx is not None:
-                        current_text.append(line)
+            m = idx_pattern.match(stripped)
+            if m:
+                idx = int(m.group(1) or m.group(2))
+                rest = (m.group(3) or "").strip()
+                if current_idx is not None:
+                    results.append((current_idx, "\n".join(current_text).strip()))
+                current_idx = idx
+                current_text = [rest] if rest else []
             else:
                 if current_idx is not None:
                     current_text.append(line)

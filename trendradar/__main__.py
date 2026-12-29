@@ -789,6 +789,8 @@ class NewsAnalyzer:
             display_regions = self.ctx.config.get("DISPLAY", {}).get("REGIONS", {})
             html_standalone = standalone_data if display_regions.get("STANDALONE", False) else None
             html_ai = ai_result if display_regions.get("AI_ANALYSIS", True) else None
+            html_rss = rss_items if display_regions.get("RSS", True) else None
+            html_rss_new = rss_new_items if (display_regions.get("RSS", True) and display_regions.get("NEW_ITEMS", True)) else None
             html_search = search_items if display_regions.get("WEB_SEARCH", True) else None
             html_search_new = search_new_items if (display_regions.get("WEB_SEARCH", True) and display_regions.get("NEW_ITEMS", True)) else None
             html_file = self.ctx.generate_html(
@@ -799,8 +801,8 @@ class NewsAnalyzer:
                 id_to_name=id_to_name,
                 mode=mode,
                 update_info=self.update_info if self.ctx.config["SHOW_VERSION_UPDATE"] else None,
-                rss_items=rss_items,
-                rss_new_items=rss_new_items,
+                rss_items=html_rss,
+                rss_new_items=html_rss_new,
                 search_items=html_search,
                 search_new_items=html_search_new,
                 ai_analysis=html_ai,

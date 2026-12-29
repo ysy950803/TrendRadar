@@ -190,6 +190,110 @@ class TestTranslationSkipOptimization(unittest.TestCase):
             ],
         )
 
+    def test_translate_content_dedups_repeated_rss_titles(self):
+        mock_translator = MagicMock()
+        mock_translator.enabled = True
+        mock_translator.target_language = "中文"
+        mock_translator.scope = {"HOTLIST": False, "RSS": True, "STANDALONE": False}
+
+        from trendradar.ai.translator import BatchTranslationResult, TranslationResult
+
+        def fake_translate_batch(texts):
+            return BatchTranslationResult(
+                results=[
+                    TranslationResult(original_text=t, translated_text=f"译:{t}", success=True)
+                    for t in texts
+                ],
+                success_count=len(texts),
+                fail_count=0,
+                total_count=len(texts),
+            )
+
+        mock_translator.translate_batch.side_effect = fake_translate_batch
+
+        dispatcher = NotificationDispatcher.__new__(NotificationDispatcher)
+        dispatcher.translator = mock_translator
+        dispatcher.config = {"AI_TRANSLATION": {"BATCH_SIZE": 30, "BATCH_INTERVAL": 0}, "DEBUG": False}
+
+        rss_items = [
+            {"word": "政治", "titles": [{"title": "Trump warns Cuba leaders"}]},
+            {"word": "军事", "titles": [{"title": "Trump warns Cuba leaders"}, {"title": "Oil prices rise"}]},
+        ]
+        rss_new_items = [
+            {"word": "政治", "titles": [{"title": "Trump warns Cuba leaders"}]},
+        ]
+
+        _, out_rss, out_new, _ = dispatcher.translate_content(
+            report_data={"stats": [], "new_titles": []},
+            rss_items=rss_items,
+            rss_new_items=rss_new_items,
+            display_regions={"HOTLIST": True, "RSS": True, "NEW_ITEMS": True, "STANDALONE": False},
+        )
+
+        # 重复标题只发给 AI 翻译一次
+        mock_translator.translate_batch.assert_called_once_with(
+            ["Trump warns Cuba leaders", "Oil prices rise"]
+        )
+        self.assertEqual(out_rss[0]["titles"][0]["title"], "译:Trump warns Cuba leaders")
+        self.assertEqual(out_rss[1]["titles"][0]["title"], "译:Trump warns Cuba leaders")
+        self.assertEqual(out_rss[1]["titles"][1]["title"], "译:Oil prices rise")
+        self.assertEqual(out_new[0]["titles"][0]["title"], "译:Trump warns Cuba leaders")
+
+    def test_translate_content_retries_failed_batch(self):
+        mock_translator = MagicMock()
+        mock_translator.enabled = True
+        mock_translator.target_language = "中文"
+        mock_translator.scope = {"HOTLIST": False, "RSS": True, "STANDALONE": False}
+
+        from trendradar.ai.translator import BatchTranslationResult, TranslationResult
+
+        calls = {"n": 0}
+
+        def flaky_batch(texts):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                return BatchTranslationResult(
+                    results=[TranslationResult(original_text=t, error="timeout") for t in texts],
+                    success_count=0,
+                    fail_count=len(texts),
+                    total_count=len(texts),
+                )
+            return BatchTranslationResult(
+                results=[
+                    TranslationResult(original_text=t, translated_text=f"译:{t}", success=True)
+                    for t in texts
+                ],
+                success_count=len(texts),
+                fail_count=0,
+                total_count=len(texts),
+            )
+
+        mock_translator.translate_batch.side_effect = flaky_batch
+
+        dispatcher = NotificationDispatcher.__new__(NotificationDispatcher)
+        dispatcher.translator = mock_translator
+        dispatcher.config = {"AI_TRANSLATION": {"BATCH_SIZE": 30, "BATCH_INTERVAL": 0}, "DEBUG": False}
+
+        rss_items = [{"word": "AI", "titles": [{"title": "DeepSeek releases new model"}]}]
+        with unittest.mock.patch("trendradar.notification.dispatcher.time.sleep"):
+            _, out_rss, _, _ = dispatcher.translate_content(
+                report_data={"stats": [], "new_titles": []},
+                rss_items=rss_items,
+                display_regions={"RSS": True},
+            )
+
+        self.assertEqual(calls["n"], 2)
+        self.assertEqual(out_rss[0]["titles"][0]["title"], "译:DeepSeek releases new model")
+
+    def test_parse_batch_response_formats(self):
+        from trendradar.ai.translator import AITranslator
+
+        tr = AITranslator.__new__(AITranslator)
+        resp = "**[1]** 第一条译文\n2. 第二条译文\n3) 第三条译文"
+        parsed, count = tr._parse_batch_response(resp, 3)
+        self.assertEqual(count, 3)
+        self.assertEqual(parsed, ["第一条译文", "第二条译文", "第三条译文"])
+
 
 if __name__ == "__main__":
     unittest.main()
