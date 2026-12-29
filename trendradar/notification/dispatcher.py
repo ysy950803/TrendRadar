@@ -12,8 +12,38 @@
 
 from __future__ import annotations
 
+import re
 import time
 from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional, Tuple
+
+
+_CJK_CHAR_RE = re.compile(r"[\u4e00-\u9fff]")
+_LATIN_WORD_RE = re.compile(r"[A-Za-z]+")
+_REPO_NAME_RE = re.compile(r"^[A-Za-z0-9_.-]+\s*/\s*[A-Za-z0-9_.-]+$")
+_ZH_TARGETS = {"中文", "chinese", "zh", "zh-cn", "zh-tw", "zh-hans", "zh-hant", "简体中文", "繁体中文"}
+
+
+def _needs_translation(text: str, target_language: str) -> bool:
+    """
+    判断标题是否需要调用 AI 翻译（跳过已是目标语言的标题以节省 token）。
+
+    当前针对目标语言为中文时，跳过已包含明显中文内容的标题及纯 GitHub 仓库名。
+    """
+    if not text or not text.strip():
+        return False
+
+    stripped = text.strip()
+    if target_language.strip().lower() in _ZH_TARGETS:
+        # 跳过纯 GitHub 仓库名（如 "NVIDIA / warp"）
+        if _REPO_NAME_RE.match(stripped):
+            return False
+        cjk_count = len(_CJK_CHAR_RE.findall(stripped))
+        if cjk_count >= 2:
+            latin_words = len(_LATIN_WORD_RE.findall(stripped))
+            # 中文字符数不少于英文词数，或中文字符 >= 4，视为已是中文标题
+            if cjk_count >= latin_words or cjk_count >= 4:
+                return False
+    return True
 
 from trendradar.core.config import (
     get_account_at_index,
@@ -158,6 +188,27 @@ class NotificationDispatcher:
         if not titles_to_translate:
             print("[翻译] 没有需要翻译的内容")
             return report_data, rss_items, rss_new_items, standalone_data
+
+        # 过滤掉已经是目标语言的标题，避免浪费翻译 token
+        filtered_titles = []
+        filtered_locations = []
+        skipped_same_lang = 0
+        for text, loc in zip(titles_to_translate, title_locations):
+            if _needs_translation(text, self.translator.target_language):
+                filtered_titles.append(text)
+                filtered_locations.append(loc)
+            else:
+                skipped_same_lang += 1
+
+        if skipped_same_lang > 0:
+            print(f"[翻译] 跳过 {skipped_same_lang} 条已是目标语言/无需翻译的标题")
+
+        if not filtered_titles:
+            print("[翻译] 所有标题均无需翻译，跳过 AI 调用")
+            return report_data, rss_items, rss_new_items, standalone_data
+
+        titles_to_translate = filtered_titles
+        title_locations = filtered_locations
 
         total_count = len(titles_to_translate)
         trans_config = self.config.get("AI_TRANSLATION", {})

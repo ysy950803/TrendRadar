@@ -7,11 +7,51 @@ AI 分析器模块
 """
 
 import json
+import re
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, NamedTuple, Optional
 
 from trendradar.ai.client import AIClient
 from trendradar.ai.prompt_loader import load_prompt_template
+
+
+_CJK_RE = re.compile(r"[\u4e00-\u9fff]")
+_NON_WORD_RE = re.compile(r"[^\w\u4e00-\u9fff]+")
+_EN_WORD_RE = re.compile(r"[a-z0-9]+")
+
+
+def _normalize_title_for_dedup(title: str) -> str:
+    """归一化标题用于轻量去重（小写并去除标点与空白）"""
+    return _NON_WORD_RE.sub("", title.lower())
+
+
+def _title_tokens(title: str, normalized: str) -> tuple[bool, set]:
+    """提取用于相似度计算的 token 集合：(是否中文/CJK, token 集合)"""
+    if _CJK_RE.search(normalized):
+        if len(normalized) < 4:
+            return True, set()
+        return True, {normalized[i:i + 2] for i in range(len(normalized) - 1)}
+    words = {w for w in _EN_WORD_RE.findall(title.lower()) if len(w) > 2}
+    if len(words) < 3:
+        return False, set()
+    return False, words
+
+
+def _title_similarity(title_a: str, norm_a: str, tokens_a: set, title_b: str, norm_b: str, tokens_b: set) -> float:
+    """计算两条标题的轻量相似度（0.0 ~ 1.0），零 LLM 成本"""
+    if not norm_a or not norm_b:
+        return 0.0
+    if norm_a == norm_b:
+        return 1.0
+    # 较长标题完整包含较短标题（且较短标题长度足够，避免误合并极短词）
+    shorter, longer = (norm_a, norm_b) if len(norm_a) <= len(norm_b) else (norm_b, norm_a)
+    if len(shorter) >= 8 and shorter in longer:
+        return 0.85
+    if not tokens_a or not tokens_b:
+        return 0.0
+    inter = len(tokens_a & tokens_b)
+    union = len(tokens_a | tokens_b)
+    return inter / union if union else 0.0
 
 
 def _coerce_analysis_text(value: Any) -> str:
@@ -113,6 +153,8 @@ class AIAnalyzer:
 
         # 从分析配置获取功能参数
         self.max_news = analysis_config.get("MAX_NEWS_FOR_ANALYSIS", 50)
+        self.max_rss_per_feed = int(analysis_config.get("MAX_RSS_PER_FEED", 8) or 0)
+        self.dedup_enabled = bool(analysis_config.get("DEDUP_ENABLED", True))
         self.include_rss = analysis_config.get("INCLUDE_RSS", True)
         self.include_web_search = analysis_config.get("INCLUDE_WEB_SEARCH", True)
         self.search_summary_max_chars = int(
@@ -316,13 +358,31 @@ class AIAnalyzer:
         rss_total = sum(len(s.get("titles", [])) for s in rss_stats) if rss_stats else 0
         search_total = sum(len(s.get("titles", [])) for s in search_stats) if search_stats else 0
 
+        dedup_threshold = 0.55
+        dedup_merged_count = 0
+        rss_capped_count = 0
+        # 已保留条目索引：用于跨平台/跨词组/热榜与RSS 之间的轻量去重与来源合并
+        # 每项结构：{"norm": str, "tokens": set, "title": str, "sources": list[str], "suffix": str}
+        seen_entries: List[Dict[str, Any]] = []
+
+        def _find_duplicate(title: str) -> tuple[Optional[Dict[str, Any]], str, set]:
+            norm = _normalize_title_for_dedup(title)
+            _, tokens = _title_tokens(title, norm)
+            if not self.dedup_enabled:
+                return None, norm, tokens
+            for entry in seen_entries:
+                if _title_similarity(title, norm, tokens, entry["title"], entry["norm"], entry["tokens"]) >= dedup_threshold:
+                    return entry, norm, tokens
+            return None, norm, tokens
+
         # 热榜内容
+        hotlist_groups: List[tuple[str, List[Dict[str, Any]]]] = []
         if stats:
             for stat in stats:
                 word = stat.get("word", "")
                 titles = stat.get("titles", [])
                 if word and titles:
-                    news_lines.append(f"\n**{word}** ({len(titles)}条)")
+                    group_entries: List[Dict[str, Any]] = []
                     for t in titles:
                         if not isinstance(t, dict):
                             continue
@@ -330,14 +390,14 @@ class AIAnalyzer:
                         if not title:
                             continue
 
-                        # 来源
                         source = t.get("source_name", t.get("source", ""))
 
-                        # 构建行
-                        if source:
-                            line = f"- [{source}] {title}"
-                        else:
-                            line = f"- {title}"
+                        dup_entry, norm, tokens = _find_duplicate(title)
+                        if dup_entry is not None:
+                            if source and source not in dup_entry["sources"]:
+                                dup_entry["sources"].append(source)
+                            dedup_merged_count += 1
+                            continue
 
                         # 始终显示简化格式：排名范围 + 时间范围 + 出现次数
                         ranks = t.get("ranks", [])
@@ -354,23 +414,35 @@ class AIAnalyzer:
 
                         appear_count = t.get("count", 1)
 
-                        line += f" | 排名:{rank_str} | 时间:{time_str} | 出现:{appear_count}次"
+                        suffix = f" | 排名:{rank_str} | 时间:{time_str} | 出现:{appear_count}次"
 
                         # 开启完整时间线时，额外添加轨迹
                         if self.include_rank_timeline:
                             rank_timeline = t.get("rank_timeline", [])
                             timeline_str = self._format_rank_timeline(rank_timeline)
-                            line += f" | 轨迹:{timeline_str}"
+                            suffix += f" | 轨迹:{timeline_str}"
 
-                        news_lines.append(line)
+                        entry = {
+                            "norm": norm,
+                            "tokens": tokens,
+                            "title": title,
+                            "sources": [source] if source else [],
+                            "suffix": suffix,
+                        }
+                        seen_entries.append(entry)
+                        group_entries.append(entry)
 
                         news_count += 1
                         if news_count >= self.max_news:
                             break
+                    if group_entries:
+                        hotlist_groups.append((word, group_entries))
                 if news_count >= self.max_news:
                     break
 
-        # RSS 内容（仅在启用时构建）
+        # RSS 内容（仅在启用时构建，支持单源条数上限与跨源去重）
+        rss_groups: List[tuple[str, List[Dict[str, Any]]]] = []
+        rss_feed_counts: Dict[str, int] = {}
         if self.include_rss and rss_stats:
             remaining = self.max_news - news_count
             for stat in rss_stats:
@@ -379,7 +451,7 @@ class AIAnalyzer:
                 word = stat.get("word", "")
                 titles = stat.get("titles", [])
                 if word and titles:
-                    rss_lines.append(f"\n**{word}** ({len(titles)}条)")
+                    group_entries = []
                     for t in titles:
                         if not isinstance(t, dict):
                             continue
@@ -387,24 +459,65 @@ class AIAnalyzer:
                         if not title:
                             continue
 
-                        # 来源
                         source = t.get("source_name", t.get("feed_name", ""))
 
-                        # 发布时间
-                        time_display = t.get("time_display", "")
+                        # 单 RSS 源限流（防止单一媒体如 NYT 刷屏挤占配额）
+                        if self.max_rss_per_feed > 0 and source:
+                            if rss_feed_counts.get(source, 0) >= self.max_rss_per_feed:
+                                rss_capped_count += 1
+                                continue
 
-                        # 构建行：[来源] 标题 | 发布时间
+                        dup_entry, norm, tokens = _find_duplicate(title)
+                        if dup_entry is not None:
+                            if source and source not in dup_entry["sources"]:
+                                dup_entry["sources"].append(source)
+                            dedup_merged_count += 1
+                            continue
+
+                        time_display = t.get("time_display", "")
+                        suffix = f" | {time_display}" if time_display else ""
+
+                        entry = {
+                            "norm": norm,
+                            "tokens": tokens,
+                            "title": title,
+                            "sources": [source] if source else [],
+                            "suffix": suffix,
+                        }
+                        seen_entries.append(entry)
+                        group_entries.append(entry)
                         if source:
-                            line = f"- [{source}] {title}"
-                        else:
-                            line = f"- {title}"
-                        if time_display:
-                            line += f" | {time_display}"
-                        rss_lines.append(line)
+                            rss_feed_counts[source] = rss_feed_counts.get(source, 0) + 1
 
                         rss_count += 1
                         if rss_count >= remaining:
                             break
+                    if group_entries:
+                        rss_groups.append((word, group_entries))
+
+        # 渲染热榜与 RSS 文本行（此时合并后的多来源已汇总完整）
+        def _render_entry(entry: Dict[str, Any]) -> str:
+            sources = entry["sources"]
+            if sources:
+                src_label = "/".join(sources)
+                return f"- [{src_label}] {entry['title']}{entry['suffix']}"
+            return f"- {entry['title']}{entry['suffix']}"
+
+        for word, entries in hotlist_groups:
+            news_lines.append(f"\n**{word}** ({len(entries)}条)")
+            for entry in entries:
+                news_lines.append(_render_entry(entry))
+
+        for word, entries in rss_groups:
+            rss_lines.append(f"\n**{word}** ({len(entries)}条)")
+            for entry in entries:
+                rss_lines.append(_render_entry(entry))
+
+        if dedup_merged_count > 0 or rss_capped_count > 0:
+            print(
+                f"[AI] 分析前优化: 合并去重 {dedup_merged_count} 条，"
+                f"RSS单源限流跳过 {rss_capped_count} 条"
+            )
 
         # 联网搜索内容（仅在启用时构建）
         if self.include_web_search and search_stats:

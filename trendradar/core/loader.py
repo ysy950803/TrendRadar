@@ -404,6 +404,8 @@ def _load_ai_analysis_config(config_data: Dict) -> Dict:
         "PROMPT_FILE": ai_config.get("prompt_file", "ai_analysis_prompt.txt"),
         "MODE": ai_config.get("mode", "follow_report"),
         "MAX_NEWS_FOR_ANALYSIS": ai_config.get("max_news_for_analysis", 50),
+        "MAX_RSS_PER_FEED": ai_config.get("max_rss_per_feed", 8),
+        "DEDUP_ENABLED": ai_config.get("dedup_enabled", True),
         "INCLUDE_RSS": ai_config.get("include_rss", True),
         "INCLUDE_WEB_SEARCH": ai_config.get("include_web_search", True),
         "SEARCH_SUMMARY_MAX_CHARS": ai_config.get("search_summary_max_chars", 300),

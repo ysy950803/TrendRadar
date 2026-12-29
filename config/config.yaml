@@ -66,12 +66,6 @@ platforms:
   api_url: ""                            # 热榜数据 API 地址（留空使用默认地址）
                                         # 如果你自行部署了 newsnow，填入你的地址，如: https://your-domain.com/api/s
   sources:
-    - id: "toutiao"
-      name: "今日头条"
-      expected_domain: "toutiao.com"
-    - id: "baidu"
-      name: "百度热搜"
-      expected_domain: "baidu.com"
     - id: "wallstreetcn-hot"
       name: "华尔街见闻"
       expected_domain: "wallstreetcn.com"
@@ -84,25 +78,11 @@ platforms:
     - id: "cls-hot"
       name: "财联社热门"
       expected_domain: "cls.cn"
-    - id: "ifeng"
-      name: "凤凰网"
-      expected_domain: "ifeng.com"
-    - id: "tieba"
-      name: "贴吧"
-      expected_domain: "baidu.com"
-    - id: "weibo"
-      name: "微博"
-      expected_domain: "weibo.com"
-    - id: "douyin"
-      name: "抖音"
-      expected_domain: "douyin.com"
     - id: "zhihu"
       name: "知乎"
       expected_domain: "zhihu.com"
     - id: "zaobao"
       name: "联合早报"
-    - id: "hackernews"
-      name: "Hacker News"
     - id: "github"
       name: "GitHub Trending"
 
@@ -142,10 +122,6 @@ rss:
       name: "纽约时报国际"
       url: "https://rss.nytimes.com/services/xml/rss/nyt/World.xml"
 
-    - id: "wsj-world"
-      name: "华尔街日报国际"
-      url: "https://feeds.a.dj.com/rss/RSSWorldNews.xml"
-
     - id: "aljazeera"
       name: "半岛电视台"
       url: "https://www.aljazeera.com/xml/rss/all.xml"
@@ -155,17 +131,9 @@ rss:
       name: "彭博市场"
       url: "https://feeds.bloomberg.com/markets/news.rss"
 
-    - id: "wsj-markets"
-      name: "华尔街日报市场"
-      url: "https://feeds.a.dj.com/rss/RSSMarketsMain.xml"
-
     - id: "ft-home"
       name: "金融时报 FT"
       url: "https://www.ft.com/rss/home"
-
-    - id: "cnbc-top"
-      name: "CNBC 财经"
-      url: "https://www.cnbc.com/id/100003114/device/rss/rss.html"
 
     # === AI / 科技 ===
     - id: "hacker-news"
@@ -180,10 +148,6 @@ rss:
     - id: "ars-technica"
       name: "Ars Technica"
       url: "https://feeds.arstechnica.com/arstechnica/index"
-
-    - id: "the-verge"
-      name: "The Verge"
-      url: "https://www.theverge.com/rss/index.xml"
 
     - id: "openai-news"
       name: "OpenAI 官方动态"
@@ -532,15 +496,17 @@ ai_analysis:
                                     # follow_report = 跟随 report.mode（默认）
                                     # daily / current / incremental = 强制使用指定模式
 
-  max_news_for_analysis: 200        # 参与分析的新闻数量上限（控制 token 成本的关键项）
+  max_news_for_analysis: 120        # 参与分析的新闻数量上限（控制 token 成本的关键项）
                                     # 热榜优先占用配额，RSS 用剩余配额，独立展示区不受此限制
+  max_rss_per_feed: 8               # 单个 RSS 源送入 AI 分析的条数上限（0=不限制，防止单一源刷屏）
+  dedup_enabled: true               # 送入 AI 分析前自动合并重复/高相似标题（节省 token 并保留多源信号）
 
   include_rss: true                 # 是否包含 RSS 内容进行分析（true=包含, false=不包含）
   include_web_search: true          # 是否把联网搜索结果（含摘要）一起给 AI 分析（true=包含, false=不包含）
   search_summary_max_chars: 300     # 每条联网搜索结果最多发给 AI 多少字的摘要（控制 AI 费用）
-  include_standalone: true          # 是否纳入独立展示区数据（true=纳入, false=不纳入）
+  include_standalone: false         # 是否纳入独立展示区数据（true=纳入, false=不纳入）
 
-  include_rank_timeline: true       # 排名时间线详细程度
+  include_rank_timeline: false      # 排名时间线详细程度
                                     # true = 完整轨迹（如 1(09:30)→2(10:00)），AI 分析更准但多耗 0.5~1 倍 token
                                     # false = 简化格式（排名范围+出现次数），更省 token
 
@@ -562,10 +528,10 @@ ai_translation:
 
   # 翻译范围（display.regions 关闭的区域即使开启也不会翻译）
   scope:
-    hotlist: true                   # 翻译热榜标题（true=翻译, false=不翻译）
+    hotlist: false                  # 翻译热榜标题（热榜已为中文 + GitHub 仓库名，关闭以节省 token）
     rss: true                       # 翻译 RSS 标题（true=翻译, false=不翻译）
     web_search: false               # 翻译联网搜索标题与摘要（true=翻译, false=不翻译，搜外文资料时可开启）
-    standalone: true                # 翻译独立展示区标题（true=翻译, false=不翻译）
+    standalone: false               # 翻译独立展示区标题（true=翻译, false=不翻译）
 
 
 # ===============================================================
